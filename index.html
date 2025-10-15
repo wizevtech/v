@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vibração Contínua</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            text-align: center;
+            margin-top: 100px;
+        }
+        
+        h1 {
+            color: #222;
+        }
+        
+        button {
+            font-size: 20px;
+            margin: 10px;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+        }
+        
+        #startBtn {
+            background-color: #28a745;
+        }
+        
+        #stopBtn {
+            background-color: #dc3545;
+        }
+        
+        #startBtn:hover {
+            background-color: #1f8a39;
+        }
+        
+        #stopBtn:hover {
+            background-color: #b02a37;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Vibração Contínua</h1>
+    <button id="startBtn">Começar</button>
+    <button id="stopBtn">Parar</button>
+
+    <script>
+        const startBtn = document.getElementById("startBtn");
+        const stopBtn = document.getElementById("stopBtn");
+        let ativo = false;
+        let loopVibracao;
+
+        // Vibra o celular continuamente
+        function vibrarCelular() {
+            if (navigator.vibrate) {
+                navigator.vibrate([1000]); // vibra 1 segundo por vez
+            }
+        }
+
+        // Vibra o controle continuamente
+        function vibrarControle() {
+            const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+            for (const gp of gamepads) {
+                if (gp && gp.vibrationActuator) {
+                    gp.vibrationActuator.playEffect("dual-rumble", {
+                        duration: 1000, // repete sempre
+                        strongMagnitude: 1.0, // força máxima
+                        weakMagnitude: 1.0, // força máxima
+                    });
+                }
+            }
+        }
+
+        function iniciarVibracaoContinua() {
+            if (ativo) return;
+            ativo = true;
+            loopVibracao = setInterval(() => {
+                vibrarCelular();
+                vibrarControle();
+            }, 900); // mantém ligado sem parar
+            console.log("Vibração contínua ativada!");
+        }
+
+        function pararVibracao() {
+            ativo = false;
+            clearInterval(loopVibracao);
+            navigator.vibrate(0);
+            console.log("Vibração parada.");
+        }
+
+        startBtn.addEventListener("click", iniciarVibracaoContinua);
+        stopBtn.addEventListener("click", pararVibracao);
+
+        window.addEventListener("gamepadconnected", (e) => {
+            alert(`Controle conectado: ${e.gamepad.id}`);
+        });
+    </script>
+</body>
+
+</html>
